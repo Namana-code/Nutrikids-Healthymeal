@@ -32,14 +32,23 @@ def register_child(payload: ChildCreate, db: Session = Depends(get_db)):
 
 @router.get("/", response_model=List[ChildResponse])
 def list_children(db: Session = Depends(get_db)):
-    """View registered child records; this endpoint is restricted to authenticated workers."""
-    return db.query(ChildRecord).order_by(ChildRecord.id.desc()).all()
+    """View registered child records, excluding seeded demonstration records."""
+    return (
+        db.query(ChildRecord)
+        .filter(ChildRecord.is_demo.is_(False))
+        .order_by(ChildRecord.id.desc())
+        .all()
+    )
 
 
 @router.get("/{child_id}", response_model=ChildResponse)
 def get_child(child_id: int, db: Session = Depends(get_db)):
     """View a single child record by ID."""
-    child = db.query(ChildRecord).filter(ChildRecord.id == child_id).first()
+    child = (
+        db.query(ChildRecord)
+        .filter(ChildRecord.id == child_id, ChildRecord.is_demo.is_(False))
+        .first()
+    )
     if not child:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Child record not found.")
     return child
@@ -48,7 +57,11 @@ def get_child(child_id: int, db: Session = Depends(get_db)):
 @router.put("/{child_id}", response_model=ChildResponse)
 def update_child(child_id: int, payload: ChildUpdate, db: Session = Depends(get_db)):
     """Update child information and basic growth-monitoring measurements."""
-    child = db.query(ChildRecord).filter(ChildRecord.id == child_id).first()
+    child = (
+        db.query(ChildRecord)
+        .filter(ChildRecord.id == child_id, ChildRecord.is_demo.is_(False))
+        .first()
+    )
     if not child:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Child record not found.")
 

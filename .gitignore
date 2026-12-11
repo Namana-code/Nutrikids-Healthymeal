@@ -24,3 +24,14 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Environment and private files
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+
+# Local backups
+*local-backup*

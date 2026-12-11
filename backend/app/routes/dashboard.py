@@ -15,7 +15,7 @@ router = APIRouter(
 @router.get("/stats", response_model=DashboardStatsResponse)
 def get_dashboard_stats(db: Session = Depends(get_db)):
     """Retrieve summary statistics for the Anganwadi worker dashboard (demo data clearly marked)."""
-    total_children = db.query(ChildRecord).count()
+    total_children = db.query(ChildRecord).filter(ChildRecord.is_demo.is_(False)).count()
     total_activities = db.query(AwarenessActivity).count()
     completed_activities = db.query(AwarenessActivity).filter(AwarenessActivity.is_completed.is_(True)).count()
     available_foods = db.query(FoodItem).count()
